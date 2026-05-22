@@ -1,18 +1,29 @@
 import React, { useState } from "react";
-import { View, Modal, Image, TouchableOpacity, StyleSheet } from "react-native";
+import {
+  View,
+  Modal,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+  FlatList,
+  Dimensions,
+} from "react-native";
 import { Card } from "react-native-paper";
 import Ionicons from "react-native-vector-icons/Ionicons";
-
+ 
 import Texto from "../../componentes/Texto";
-
+ 
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+ 
 export default function ItemServico({
-  servico: { nome, descricao, detalhe, imagem },
+  servico: { nome, descricao, detalhe, imagem, slider },
 }: any) {
   const [statusModal, setStatusModal] = useState(false);
-
+  const [indiceAtivo, setIndiceAtivo] = useState(0);
+ 
   return (
     <View>
-      {/* Service Card */}
+      {/* ── Service Card ── */}
       <Card mode="elevated" style={estilos.card}>
         <Card.Cover source={imagem} style={estilos.cardImagem} />
         <Card.Content style={estilos.cardConteudo}>
@@ -22,17 +33,20 @@ export default function ItemServico({
         <Card.Actions style={estilos.cardAcoes}>
           <TouchableOpacity
             style={estilos.botaoDetalhes}
-            onPress={() => setStatusModal(true)}
+            onPress={() => {
+              setIndiceAtivo(0);
+              setStatusModal(true);
+            }}
           >
             <Texto style={estilos.textoBotao}>
-              <Ionicons name="information-circle" size={14} color="#FFF0DD" />{" "}
+              <Ionicons name="information-circle" size={14} color="#2A4F3D" />{" "}
               Ver Detalhes
             </Texto>
           </TouchableOpacity>
         </Card.Actions>
       </Card>
-
-      {/* Details Modal */}
+ 
+      {/* ── Details Modal with image slider ── */}
       <Modal
         animationType="fade"
         transparent={true}
@@ -41,26 +55,56 @@ export default function ItemServico({
       >
         <View style={estilos.modalContainer}>
           <View style={estilos.modal}>
+ 
             {/* Close button */}
             <TouchableOpacity
               style={estilos.botaoFechar}
               onPress={() => setStatusModal(false)}
             >
-              <Ionicons name="close-circle" size={30} color="#2A4F3D" />
+              <Ionicons name="close-circle" size={32} color="#2A4F3D" />
             </TouchableOpacity>
-
-            <Image
-              source={imagem}
-              style={estilos.imagemModal}
-              resizeMode="cover"
-            />
-
+ 
+            {/* Image slider */}
+            <View style={estilos.sliderContainer}>
+              <FlatList
+                data={slider}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(_, index) => String(index)}
+                onMomentumScrollEnd={(e) => {
+                  const index = Math.round(
+                    e.nativeEvent.contentOffset.x / (SCREEN_WIDTH * 0.9)
+                  );
+                  setIndiceAtivo(index);
+                }}
+                renderItem={({ item }) => (
+                  <Image
+                    source={item}
+                    style={estilos.imagemSlider}
+                    resizeMode="cover"
+                  />
+                )}
+              />
+ 
+              {/* Dots indicator */}
+              <View style={estilos.dots}>
+                {slider.map((_: any, i: number) => (
+                  <View
+                    key={i}
+                    style={[estilos.dot, i === indiceAtivo && estilos.dotAtivo]}
+                  />
+                ))}
+              </View>
+            </View>
+ 
+            {/* Text content */}
             <View style={estilos.modalConteudo}>
               <Texto style={estilos.modalNome}>{nome}</Texto>
               <Texto style={estilos.modalDescricao}>{descricao}</Texto>
-
+ 
               <View style={estilos.separador} />
-
+ 
               <View style={estilos.detalheContainer}>
                 <Ionicons
                   name="calendar-outline"
@@ -68,16 +112,17 @@ export default function ItemServico({
                   color="#D4AF37"
                   style={{ marginTop: 2 }}
                 />
-                <Texto style={estilos.modalDetalhe}>{detalhe}</Texto>
+                <Texto style={estilos.modalDetalhe}> {detalhe}</Texto>
               </View>
             </View>
+ 
           </View>
         </View>
       </Modal>
     </View>
   );
 }
-
+ 
 const estilos = StyleSheet.create({
   card: {
     marginHorizontal: 16,
@@ -86,10 +131,6 @@ const estilos = StyleSheet.create({
     borderRadius: 20,
     overflow: "hidden",
     elevation: 6,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
   },
   cardImagem: {
     height: 200,
@@ -127,64 +168,85 @@ const estilos = StyleSheet.create({
     color: "#2A4F3D",
     fontSize: 14,
   },
-  // Modal styles
+  // Modal
   modalContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.6)",
+    backgroundColor: "rgba(0,0,0,0.65)",
   },
   modal: {
     backgroundColor: "#FFF0DD",
     width: "90%",
-    maxHeight: "85%",
+    maxHeight: "88%",
     borderRadius: 20,
     overflow: "hidden",
-    elevation: 10,
   },
   botaoFechar: {
     position: "absolute",
     top: 10,
     right: 10,
     zIndex: 10,
-    backgroundColor: "rgba(255,240,221,0.9)",
-    borderRadius: 15,
+    backgroundColor: "rgba(255,240,221,0.85)",
+    borderRadius: 16,
   },
-  imagemModal: {
+  // Slider
+  sliderContainer: {
     width: "100%",
+  },
+  imagemSlider: {
+    width: SCREEN_WIDTH * 0.9,
     height: 200,
   },
+  dots: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 8,
+    gap: 6,
+  },
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "#BFA88A",
+  },
+  dotAtivo: {
+    backgroundColor: "#D4AF37",
+    width: 10,
+    height: 10,
+  },
+  // Text
   modalConteudo: {
-    padding: 20,
+    padding: 18,
   },
   modalNome: {
     fontFamily: "FonteBold",
-    fontSize: 20,
+    fontSize: 19,
     color: "#2A4F3D",
-    marginBottom: 10,
+    marginBottom: 8,
     lineHeight: 26,
   },
   modalDescricao: {
-    fontSize: 15,
+    fontSize: 14,
     color: "#8B6B4D",
-    lineHeight: 24,
+    lineHeight: 22,
     fontStyle: "italic",
-    marginBottom: 12,
+    marginBottom: 10,
   },
   separador: {
     height: 1,
     backgroundColor: "#D4AF37",
-    marginVertical: 12,
+    marginVertical: 10,
   },
   detalheContainer: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 8,
   },
   modalDetalhe: {
-    fontSize: 14,
+    fontSize: 13,
     color: "#2A4F3D",
-    lineHeight: 22,
+    lineHeight: 21,
     flex: 1,
   },
 });

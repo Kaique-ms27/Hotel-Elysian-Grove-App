@@ -43,9 +43,11 @@ export default function Home() {
         </Texto>
 
         <Image
-          source={{
-            uri: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80",
-          }}
+          source={require(
+            '../../../assets/images/sobre-nos-image.jpg'
+          )
+            
+          }
           style={estilos.imagemSobre}
           resizeMode="cover"
         />
@@ -96,7 +98,6 @@ export default function Home() {
         <VideoViewComponent
           player={player}
           style={estilos.video}
-          allowsFullscreen
           allowsPictureInPicture
         />
       </View>
