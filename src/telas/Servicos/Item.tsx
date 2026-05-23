@@ -10,17 +10,17 @@ import {
 } from "react-native";
 import { Card } from "react-native-paper";
 import Ionicons from "react-native-vector-icons/Ionicons";
- 
+
 import Texto from "../../componentes/Texto";
- 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
- 
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window"); 
+
 export default function ItemServico({
   servico: { nome, descricao, detalhe, imagem, slider },
 }: any) {
   const [statusModal, setStatusModal] = useState(false);
   const [indiceAtivo, setIndiceAtivo] = useState(0);
- 
+
   return (
     <View>
       {/* ── Service Card ── */}
@@ -45,7 +45,7 @@ export default function ItemServico({
           </TouchableOpacity>
         </Card.Actions>
       </Card>
- 
+
       {/* ── Details Modal with image slider ── */}
       <Modal
         animationType="fade"
@@ -55,7 +55,7 @@ export default function ItemServico({
       >
         <View style={estilos.modalContainer}>
           <View style={estilos.modal}>
- 
+
             {/* Close button */}
             <TouchableOpacity
               style={estilos.botaoFechar}
@@ -63,7 +63,7 @@ export default function ItemServico({
             >
               <Ionicons name="close-circle" size={32} color="#2A4F3D" />
             </TouchableOpacity>
- 
+
             {/* Image slider */}
             <View style={estilos.sliderContainer}>
               <FlatList
@@ -86,7 +86,7 @@ export default function ItemServico({
                   />
                 )}
               />
- 
+
               {/* Dots indicator */}
               <View style={estilos.dots}>
                 {slider.map((_: any, i: number) => (
@@ -97,14 +97,14 @@ export default function ItemServico({
                 ))}
               </View>
             </View>
- 
+
             {/* Text content */}
             <View style={estilos.modalConteudo}>
               <Texto style={estilos.modalNome}>{nome}</Texto>
               <Texto style={estilos.modalDescricao}>{descricao}</Texto>
- 
+
               <View style={estilos.separador} />
- 
+
               <View style={estilos.detalheContainer}>
                 <Ionicons
                   name="calendar-outline"
@@ -115,14 +115,14 @@ export default function ItemServico({
                 <Texto style={estilos.modalDetalhe}> {detalhe}</Texto>
               </View>
             </View>
- 
+
           </View>
         </View>
       </Modal>
     </View>
   );
 }
- 
+
 const estilos = StyleSheet.create({
   card: {
     marginHorizontal: 16,
@@ -168,7 +168,6 @@ const estilos = StyleSheet.create({
     color: "#2A4F3D",
     fontSize: 14,
   },
-  // Modal
   modalContainer: {
     flex: 1,
     justifyContent: "center",
@@ -190,7 +189,6 @@ const estilos = StyleSheet.create({
     backgroundColor: "rgba(255,240,221,0.85)",
     borderRadius: 16,
   },
-  // Slider
   sliderContainer: {
     width: "100%",
   },
@@ -216,7 +214,6 @@ const estilos = StyleSheet.create({
     width: 10,
     height: 10,
   },
-  // Text
   modalConteudo: {
     padding: 18,
   },
